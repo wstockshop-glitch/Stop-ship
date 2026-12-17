@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const FIELDS = { visionKey: "", seUser: "", seSecret: "", dailyLimit: 100, checkWhileScrolling: false };
+const FIELDS = { visionKey: "", seUser: "", seSecret: "", dailyLimit: 100, checkWhileScrolling: false, checkOtherSites: true };
 
 chrome.storage.local.get({ ...FIELDS, usedDate: "", usedCount: 0 }, (s) => {
   for (const k of Object.keys(FIELDS)) {
@@ -17,5 +17,6 @@ $("save").addEventListener("click", () => {
     seSecret: $("seSecret").value.trim(),
     dailyLimit: Math.max(1, parseInt($("dailyLimit").value, 10) || 100),
     checkWhileScrolling: $("checkWhileScrolling").checked,
+    checkOtherSites: $("checkOtherSites").checked,
   }, () => { $("saved").hidden = false; setTimeout(() => ($("saved").hidden = true), 2500); });
 });

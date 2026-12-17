@@ -1,15 +1,57 @@
 {
   "manifest_version": 3,
   "name": "Stop-ship: dropship detector",
-  "version": "1.0.0",
-  "description": "Open a Depop listing and see if it's dropshipped (with the exact supplier listing) or uses an AI-generated photo.",
-  "action": { "default_title": "Stop-ship settings", "default_icon": "icons/icon128.png" },
-  "icons": { "128": "icons/icon128.png" },
-  "permissions": ["storage"],
-  "host_permissions": ["https://*.depop.com/*", "https://vision.googleapis.com/*", "https://api.sightengine.com/*"],
-  "background": { "service_worker": "background.js" },
-  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "version": "1.1.0",
+  "description": "Open a product listing on Depop or any shop and see if it's dropshipped (with the exact supplier listing) or uses an AI-generated photo.",
+  "action": {
+    "default_title": "Stop-ship settings",
+    "default_icon": "icons/icon128.png"
+  },
+  "icons": {
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
   "content_scripts": [
-    { "matches": ["https://*.depop.com/*"], "js": ["depop.js"], "css": ["depop.css"] }
+    {
+      "matches": [
+        "https://*.depop.com/*"
+      ],
+      "js": [
+        "ui.js",
+        "depop.js"
+      ],
+      "css": [
+        "stopship.css"
+      ]
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "exclude_matches": [
+        "https://*.depop.com/*"
+      ],
+      "js": [
+        "ui.js",
+        "site.js"
+      ],
+      "css": [
+        "stopship.css"
+      ],
+      "run_at": "document_idle"
+    }
   ]
 }

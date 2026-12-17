@@ -19,7 +19,7 @@
 </head>
 <body>
   <h1>Stop-ship settings</h1>
-  <p class="muted">Open any Depop listing and Stop-ship checks its photo automatically. It says <b>Dropshipped</b> only when it finds the supplier listing (AliExpress, Temu, SHEIN, Amazon…) with the exact same photo, and links straight to it. It also flags photos that look <b>AI-generated</b>.</p>
+  <p class="muted">Open any Depop listing, or a product page on any other shop, and Stop-ship checks its photo automatically. It says <b>Dropshipped</b> only when it finds the supplier listing (AliExpress, Temu, SHEIN, Amazon…) with the exact same photo, and links straight to it. It also flags photos that look <b>AI-generated</b>.</p>
 
   <h2>1. Google Cloud Vision key (required: finds the supplier listing)</h2>
   <p class="muted">First 1,000 checks a month are free, then $3.50 per 1,000.</p>
@@ -54,7 +54,8 @@
   <label for="dailyLimit">Most checks per day</label>
   <input id="dailyLimit" type="number" min="1" step="1">
   <p id="used" class="muted"></p>
-  <label class="check"><input id="checkWhileScrolling" type="checkbox"> Also check listings in the feed as I scroll (uses many more checks)</label>
+  <label class="check"><input id="checkOtherSites" type="checkbox"> Check product pages on other websites too (not just Depop)</label>
+  <label class="check"><input id="checkWhileScrolling" type="checkbox"> On Depop, also check listings in the feed as I scroll (uses many more checks)</label>
 
   <button id="save">Save</button><span id="saved" hidden>Saved ✓</span>
   <script src="options.js"></script>

@@ -1,10 +1,12 @@
 # Stop-ship Chrome extension
 
-Open a Depop listing and Stop-ship checks its main photo automatically:
+Open a Depop listing, or a product page on any other online shop, and Stop-ship checks its main photo automatically:
 
 - **Red "Dropshipped · AliExpress"**: shown only when Google finds a supplier product page (AliExpress, Temu, Alibaba, 1688, DHgate, SHEIN, Wish, Amazon, Banggood, Made-in-China, CJdropshipping, Taobao) with the exact same photo. Click it to open that exact listing. The **i** button shows every match, with the Depop photo and the supplier photo side by side.
 - **Purple "AI image · 97%"**: the photo looks AI-generated (Sightengine detector, flagged only at 90% or more).
 - **Green "No supplier match"**: checked, and no supplier listing uses that photo.
+
+On other websites it works on any single-product page that has standard product markup, which is most shops (Shopify, WooCommerce, Etsy, eBay, Amazon and more). It stays quiet on category pages and non-shop pages, skips wholesale sites like AliExpress and Temu themselves, and ignores matches from the same website you're on. You can turn other websites off in settings.
 
 Listings you've checked keep their badge in the Depop feed. Settings has an option to check feed listings as you scroll too.
 
