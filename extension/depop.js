@@ -50,7 +50,7 @@ function pump() {
     const holder = tileHolder(link);
     holder.replaceChildren($make("span", { className: "sship-badge sship-loading", textContent: "Checking…" }));
     loadedSrc(img)
-      .then((src) => src && chrome.runtime.sendMessage({ type: "check", listing: link.pathname, imageUrl: src }))
+      .then((src) => src && chrome.runtime.sendMessage({ type: "check", listing: link.pathname, imageUrls: [src] }))
       .then((r) => (r ? renderTile(link, r) : holder.remove()))
       .finally(() => { running--; pump(); });
   }
@@ -88,18 +88,36 @@ function listingPage() {
   showPill(location.pathname, mainPhoto);
 }
 
-// The listing's main photo: Open Graph image, else the largest photo on the page.
+// The listing's photos, main one first: Open Graph image, then the listing's
+// gallery ("item listed by …" photos), else the largest photos on the page.
 async function mainPhoto() {
   for (let i = 0; i < 40; i++) {
+    const urls = [];
     const og = document.querySelector('meta[property="og:image"]')?.content;
-    if (og && /^https?:/.test(og)) return og;
-    const big = [...document.querySelectorAll("main img, img")]
+    if (og && /^https?:/.test(og)) urls.push(og);
+    const gallery = [...document.querySelectorAll('img[alt^="item listed by"]')].map((im) => im.currentSrc || im.src);
+    const big = [...document.querySelectorAll("main img")]
       .filter((im) => im.naturalWidth >= 300 && !im.closest('a[href*="/products/"]'))
-      .sort((a, b) => b.naturalWidth * b.naturalHeight - a.naturalWidth * a.naturalHeight)[0];
-    if (big) return big.currentSrc || big.src;
+      .sort((a, b) => b.naturalWidth * b.naturalHeight - a.naturalWidth * a.naturalHeight)
+      .map((im) => im.currentSrc || im.src);
+    urls.push(...(gallery.length ? gallery : big));
+    const unique = dedupePhotos(urls.filter((u) => /^https?:/.test(u)));
+    if (unique.length && (gallery.length || i >= 4)) return unique.slice(0, 3);
+    if (unique.length && i === 39) return unique.slice(0, 3);
     await new Promise((r) => setTimeout(r, 250));
   }
   return null;
+}
+
+// The same photo is often served at several sizes; keep one of each.
+function dedupePhotos(urls) {
+  const seen = new Set();
+  return urls.filter((u) => {
+    const k = u.replace(/[?#].*$/, "").replace(/\/(P\d+)\.(jpe?g|webp|png)$/i, "").replace(/_(\d+x\d+|\d+)\.(jpe?g|webp|png)$/i, "");
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
 }
 
 // Depop lazy-loads feed photos; wait until the real one is in place.

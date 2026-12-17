@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Stop-ship: dropship detector",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Open a product listing on Depop or any shop and see if it's dropshipped (with the exact supplier listing) or uses an AI-generated photo.",
   "action": {
     "default_title": "Stop-ship settings",

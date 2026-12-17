@@ -35,7 +35,7 @@
   <label for="visionKey">Google Cloud Vision API key</label>
   <input id="visionKey" type="password" autocomplete="off" placeholder="AIza…">
 
-  <h2>2. Sightengine keys (optional, free: AI-image check)</h2>
+  <h2>2. Sightengine keys (optional, free: extra AI-image check)</h2>
   <p class="muted">Free plan: 2,000 checks a month, no card. Stop-ship flags a photo as AI only when the detector is at least 90% sure.</p>
   <details>
     <summary>How to get them (2 minutes)</summary>
@@ -49,8 +49,11 @@
   <input id="seUser" type="text" autocomplete="off">
   <label for="seSecret">Sightengine API secret</label>
   <input id="seSecret" type="password" autocomplete="off">
+  <label class="check"><input id="aiCheck" type="checkbox"> Also flag AI-generated photos</label>
 
   <h2>3. Limits</h2>
+  <label for="photosPerListing">Photos to check per listing (if the first finds nothing, the next is checked)</label>
+  <input id="photosPerListing" type="number" min="1" max="3" step="1">
   <label for="dailyLimit">Most checks per day</label>
   <input id="dailyLimit" type="number" min="1" step="1">
   <p id="used" class="muted"></p>

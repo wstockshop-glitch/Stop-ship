@@ -1,14 +1,18 @@
 # Stop-ship Chrome extension
 
-Open a Depop listing, or a product page on any other online shop, and Stop-ship checks its main photo automatically:
+Open a Depop listing, or a product page on another shop (Amazon, eBay, Etsy, Shopify stores and more), and Stop-ship checks the listing's photos automatically.
 
-- **Red "Dropshipped · AliExpress"**: shown only when Google finds a supplier product page (AliExpress, Temu, Alibaba, 1688, DHgate, SHEIN, Wish, Amazon, Banggood, Made-in-China, CJdropshipping, Taobao) with the exact same photo. Click it to open that exact listing. The **i** button shows every match, with the Depop photo and the supplier photo side by side.
-- **Purple "AI image · 97%"**: the photo looks AI-generated (Sightengine detector, flagged only at 90% or more).
-- **Green "No supplier match"**: checked, and no supplier listing uses that photo.
-
-On other websites it works on any single-product page that has standard product markup, which is most shops (Shopify, WooCommerce, Etsy, eBay, Amazon and more). It stays quiet on category pages and non-shop pages, skips wholesale sites like AliExpress and Temu themselves, and ignores matches from the same website you're on. You can turn other websites off in settings.
-
-Listings you've checked keep their badge in the Depop feed. Settings has an option to check feed listings as you scroll too.
+- **Red "Dropshipped · AliExpress"** appears only when all of these are true:
+  1. Google finds a product page on a dropshipping supplier (AliExpress, Temu, Alibaba, 1688, DHgate, Taobao, SHEIN, ROMWE, Wish, Banggood, LightInTheBox, Joom, Made-in-China, CJdropshipping) with an exact copy of the photo.
+  2. Stop-ship downloads the supplier's photo and confirms, pixel by pixel, that it's the same picture.
+  3. The photo isn't also on the brand's own site (that would mean it's the brand's official photo, which honest resellers use too).
+  Click it to open that exact supplier listing.
+- **Amber "Brand photo · also on AliExpress"**: the same photo is on a supplier site, but also on the brand's own site. Not flagged as dropshipped.
+- **Amber "Possible match"**: Google found a copy, but the supplier's photo couldn't be loaded to confirm it. Check the link.
+- **Grey "Same photo on Amazon"**: a big retailer, not a dropshipping supplier. Not flagged.
+- **Green "No supplier match"**: checked, nothing found. If the first photo finds nothing, the second photo is checked too (setting).
+- **Purple "AI image"** (optional, can be turned off): the photo looks AI-generated.
+- The **i** button shows every match with both photos side by side.
 
 ## Install
 
@@ -25,5 +29,6 @@ Listings you've checked keep their badge in the Depop feed. Settings has an opti
 
 ## How reliable it is
 
-- "Dropshipped" is shown only with a real supplier listing link, so it's rarely wrong. It can miss items when the seller took their own photo of a dropshipped item, or when the supplier page isn't indexed by Google.
+- "Dropshipped" needs a real supplier listing whose photo is confirmed identical, so false flags should be very rare.
+- It can't be 100%. It misses dropshipped items when the seller took their own photos, used a heavily edited or cropped supplier photo, or the supplier page isn't in Google's index.
 - AI detection is a probability, not proof. That's why it only flags at 90% or more and shows the score.
