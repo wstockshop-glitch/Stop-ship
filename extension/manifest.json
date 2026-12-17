@@ -1,38 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Stop-ship: dropship detector",
-  "version": "0.5.0",
-  "description": "Free: spots warning signs on Depop listings and finds where a product photo came from, on any shopping site.",
-  "action": {
-    "default_popup": "popup.html",
-    "default_icon": "icons/icon128.png"
-  },
-  "icons": {
-    "128": "icons/icon128.png"
-  },
-  "permissions": [
-    "activeTab",
-    "scripting",
-    "storage"
-  ],
-  "background": {
-    "service_worker": "background.js"
-  },
+  "version": "1.0.0",
+  "description": "Open a Depop listing and see if it's dropshipped (with the exact supplier listing) or uses an AI-generated photo.",
+  "action": { "default_title": "Stop-ship settings", "default_icon": "icons/icon128.png" },
+  "icons": { "128": "icons/icon128.png" },
+  "permissions": ["storage"],
+  "host_permissions": ["https://*.depop.com/*", "https://vision.googleapis.com/*", "https://api.sightengine.com/*"],
+  "background": { "service_worker": "background.js" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
   "content_scripts": [
-    {
-      "matches": [
-        "https://*.depop.com/*"
-      ],
-      "js": [
-        "photo.js",
-        "depop.js"
-      ],
-      "css": [
-        "depop.css"
-      ]
-    }
-  ],
-  "host_permissions": [
-    "https://*.depop.com/*"
+    { "matches": ["https://*.depop.com/*"], "js": ["depop.js"], "css": ["depop.css"] }
   ]
 }

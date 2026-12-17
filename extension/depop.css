@@ -1,23 +1,21 @@
-.sship-wrap { position: absolute; left: 6px; bottom: 6px; z-index: 5; display: flex; gap: 4px; align-items: center; }
+.sship-wrap { position: absolute; left: 6px; bottom: 6px; z-index: 5; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .sship-pill { position: fixed; left: auto; right: 20px; bottom: 20px; z-index: 2147483646; transform: scale(1.25); transform-origin: bottom right; }
-.sship-info { width: 20px; height: 20px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font: italic 700 12px/20px Georgia, serif; cursor: pointer; padding: 0; }
-.sship-badge { padding: 3px 9px; border: 0; border-radius: 999px;
-  font: 600 11px/1.4 system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.55); cursor: pointer; }
+.sship-badge { padding: 3px 9px; border: 0; border-radius: 999px; font: 600 11px/1.4 system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.6); cursor: pointer; white-space: nowrap; }
 .sship-likely { background: #c62828; }
-.sship-possible { background: #b26a00; }
+.sship-ai { background: #6a1b9a; }
+.sship-unlikely { background: #2e7d32; cursor: default; }
 .sship-loading { cursor: default; }
-.sship-panel { position: absolute; z-index: 2147483647; width: 320px; padding: 12px 14px; background: #fff; color: #1a1a1a;
+.sship-info { width: 20px; height: 20px; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font: italic 700 12px/20px Georgia, serif; cursor: pointer; padding: 0; }
+.sship-panel { position: absolute; z-index: 2147483647; width: 330px; padding: 12px 14px; background: #fff; color: #1a1a1a;
   border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.22); font: 13px/1.4 system-ui, sans-serif; display: grid; gap: 8px; }
-.sship-panel ul { margin: 0; padding-left: 18px; }
-.sship-panel p { margin: 0; font-weight: 600; }
-.sship-links { display: grid; gap: 4px; }
-.sship-links a { color: #2a6df4; text-decoration: none; }
-.sship-links a:hover { text-decoration: underline; }
+.sship-panel p { margin: 0; }
+.sship-panel a { color: #2a6df4; text-decoration: none; }
+.sship-ai-text { color: #6a1b9a; font-weight: 600; }
 .sship-note { color: #666; }
-.sship-match { display: flex; gap: 10px; align-items: center; padding: 6px; border: 1px solid #e2e2e2; border-radius: 8px; color: inherit; text-decoration: none; }
+.sship-match { display: flex; gap: 10px; align-items: center; padding: 6px; border: 1px solid #e2e2e2; border-radius: 8px; color: inherit !important; }
 .sship-match:hover { border-color: #2a6df4; }
 .sship-pics { display: flex; gap: 3px; flex: none; }
-.sship-pics img { width: 44px; height: 44px; object-fit: cover; border-radius: 5px; background: #eee; }
-.sship-match span:last-child { display: flex; flex-direction: column; min-width: 0; }
-.sship-match small { color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sship-pics img { width: 48px; height: 48px; object-fit: cover; border-radius: 5px; background: #eee; }
+.sship-text { display: flex; flex-direction: column; min-width: 0; }
+.sship-text small { color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sship-close { position: absolute; top: 4px; right: 6px; border: 0; background: none; font-size: 18px; cursor: pointer; color: #666; }

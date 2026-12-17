@@ -1,23 +1,27 @@
-# Stop-ship Chrome extension (free version)
+# Stop-ship Chrome extension
 
-No account, key or payment needed.
+Open a Depop listing and Stop-ship checks its main photo automatically:
+
+- **Red "Dropshipped · AliExpress"**: shown only when Google finds a supplier product page (AliExpress, Temu, Alibaba, 1688, DHgate, SHEIN, Wish, Amazon, Banggood, Made-in-China, CJdropshipping, Taobao) with the exact same photo. Click it to open that exact listing. The **i** button shows every match, with the Depop photo and the supplier photo side by side.
+- **Purple "AI image · 97%"**: the photo looks AI-generated (Sightengine detector, flagged only at 90% or more).
+- **Green "No supplier match"**: checked, and no supplier listing uses that photo.
+
+Listings you've checked keep their badge in the Depop feed. Settings has an option to check feed listings as you scroll too.
 
 ## Install
 
 1. Download `stop-ship-extension.zip`, right-click it and choose **Extract All**. You get a `stop-ship-extension` folder.
 2. In Chrome, go to `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and pick the `stop-ship-extension` folder.
-4. Open depop.com and scroll.
+4. The settings page opens. Paste your Google Cloud Vision key (and optionally the free Sightengine keys) and click **Save**. Steps for getting them are on that page. Clicking the Stop-ship toolbar icon opens settings again.
 
-## What it does
+## Cost
 
-- Every Depop listing gets a small **"Find source"** badge.
-- Listings with strong warning signs get an amber **"Warning signs · find source"** badge. The signs it looks for: the same photo used on other Depop listings (it remembers photos you've scrolled past, in your browser only), a supplier-style white studio photo, a markup-formula price like $24.30, "brand new", a made-up factory brand like "SDNGED", and store wording like "ships in 7–15 days".
-- **One click on any badge opens Google Lens** for that exact photo. If the same photo shows up on AliExpress, Temu, SHEIN or Amazon, the item is dropshipped, and that result is the exact listing.
-- The small **i** next to a badge shows why it was flagged, plus Yandex and Bing searches (Yandex is often best for AliExpress).
-- When you open a single listing, the same badge sits in the bottom-right corner.
-- The toolbar button does the same photo search for the product on any shopping site.
+- Google Cloud Vision: first 1,000 checks a month free, then $3.50 per 1,000.
+- Sightengine (AI check): free plan, 2,000 checks a month.
+- Each listing is checked once and remembered. A daily limit (default 100) protects your bill.
 
-## Limits of the free version
+## How reliable it is
 
-It never says "dropshipped" by itself. Proving that needs the exact supplier listing, and no free service finds those automatically, so that step is one click.
+- "Dropshipped" is shown only with a real supplier listing link, so it's rarely wrong. It can miss items when the seller took their own photo of a dropshipped item, or when the supplier page isn't indexed by Google.
+- AI detection is a probability, not proof. That's why it only flags at 90% or more and shows the score.
