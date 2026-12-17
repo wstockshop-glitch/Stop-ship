@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Stop-ship: dropship detector",
-  "version": "0.2.0",
-  "description": "Spots dropshipped listings on Depop as you scroll, and checks product pages on any shopping site.",
+  "version": "0.3.0",
+  "description": "Finds the exact AliExpress, Temu or other supplier listing behind Depop items, and on any product page.",
   "action": {
     "default_popup": "popup.html",
     "default_icon": "icons/icon128.png"
@@ -12,7 +12,8 @@
   },
   "permissions": [
     "activeTab",
-    "scripting"
+    "scripting",
+    "storage"
   ],
   "background": {
     "service_worker": "background.js"
@@ -23,7 +24,6 @@
         "https://*.depop.com/*"
       ],
       "js": [
-        "photo.js",
         "depop.js"
       ],
       "css": [
@@ -32,6 +32,10 @@
     }
   ],
   "host_permissions": [
-    "https://*.depop.com/*"
-  ]
+    "<all_urls>"
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
 }

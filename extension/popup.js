@@ -30,48 +30,61 @@ function readListing() {
   };
 }
 
-const LABELS = { likely: "Likely dropshipped", possible: "Possibly dropshipped", unlikely: "Probably not dropshipped" };
-const money = (n, cur) => new Intl.NumberFormat(undefined, { style: "currency", currency: cur || "USD" }).format(n);
-
 async function run() {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     const [{ result: listing }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: readListing });
-    if (!listing.imageUrl) throw new Error("No product image found on this page.");
+    if (!listing.imageUrl) throw new Error("No product photo found on this page.");
 
     $("img").src = listing.imageUrl;
     $("title").textContent = listing.title;
-    $("price").textContent = listing.price != null ? money(listing.price) : "Price not found";
+    $("price").textContent = listing.price != null ? "$" + listing.price.toFixed(2) : "";
     $("item").hidden = false;
-    $("status").textContent = "Checking…";
+    $("status").textContent = "Searching suppliers for this exact photo…";
 
-    render(await checkItem(listing));
-    $("status").hidden = true;
+    const res = await chrome.runtime.sendMessage({ type: "match", imageUrl: listing.imageUrl });
+    render(res, listing.imageUrl);
   } catch (err) {
-    $("status").textContent = err.message.includes("Cannot access")
+    $("status").textContent = /Cannot access|chrome:\/\//.test(err.message)
       ? "This page can't be checked. Open a product page and try again."
       : err.message;
     $("status").classList.add("error");
   }
 }
 
-function render(d) {
-  $("verdict").className = "verdict " + d.verdict;
-  $("verdict").textContent = LABELS[d.verdict] + " · " + Math.round(d.confidence * 100) + "%";
-  $("reasons").replaceChildren(...d.reasons.map((r) => Object.assign(document.createElement("li"), { textContent: r })));
-  $("noMatches").hidden = d.matches.length > 0;
-  $("matches").replaceChildren(...d.matches.map((m) => {
-    const li = document.createElement("li");
-    const a = Object.assign(document.createElement("a"), { href: m.url, target: "_blank", rel: "noopener" });
-    const name = Object.assign(document.createElement("b"), { textContent: m.marketplace });
-    const price = Object.assign(document.createElement("span"), { textContent: money(m.price, m.currency) });
-    if (d.listingPrice > m.price) {
-      price.append(Object.assign(document.createElement("small"), { textContent: " save " + money(d.listingPrice - m.price, m.currency) }));
-    }
-    a.append(name, price);
-    li.append(a);
-    return li;
-  }));
+function render(res, imageUrl) {
+  const status = $("status");
+  if (res.status === "nokey" || res.status === "limit") {
+    status.textContent = res.status === "nokey" ? "Add your image search key to start checking. " : "Today's check limit is reached. ";
+    const a = Object.assign(document.createElement("a"), { href: "#", textContent: "Open settings" });
+    a.onclick = (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); };
+    status.append(a);
+    return;
+  }
+  if (res.status === "error") { status.textContent = res.message || "Couldn't check."; status.classList.add("error"); return; }
+  status.hidden = true;
+  const v = $("verdict");
+  if (res.status === "none") {
+    v.className = "verdict unlikely";
+    v.textContent = "No supplier listing uses this exact photo";
+    $("matches").replaceChildren();
+    $("matchesHead").hidden = true;
+  } else {
+    v.className = "verdict likely";
+    v.textContent = "Dropshipped · same photo on " + res.matches[0].marketplace;
+    $("matchesHead").hidden = false;
+    $("matches").replaceChildren(...res.matches.map((m) => {
+      const li = document.createElement("li");
+      const a = Object.assign(document.createElement("a"), { href: m.url, target: "_blank", rel: "noopener" });
+      const pics = Object.assign(document.createElement("span"), { className: "pics" });
+      pics.append(Object.assign(document.createElement("img"), { src: imageUrl }), Object.assign(document.createElement("img"), { src: m.image }));
+      const text = Object.assign(document.createElement("span"), { className: "text" });
+      text.append(Object.assign(document.createElement("b"), { textContent: m.marketplace }), Object.assign(document.createElement("small"), { textContent: m.title || m.url }));
+      a.append(pics, text);
+      li.append(a);
+      return li;
+    }));
+  }
   $("result").hidden = false;
 }
 

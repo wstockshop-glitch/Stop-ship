@@ -1,30 +1,24 @@
 # Stop-ship Chrome extension
 
-## Install (no coding needed)
+## Install
 
-1. Download `stop-ship-extension.zip` and unzip it (right-click → Extract All on Windows).
-2. In Chrome, go to `chrome://extensions`.
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and pick the unzipped `stop-ship-extension` folder.
-5. Open depop.com and scroll. Each listing gets a badge.
+1. Download `stop-ship-extension.zip`, right-click it and choose **Extract All**. You get a `stop-ship-extension` folder.
+2. In Chrome, go to `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and pick the `stop-ship-extension` folder.
+4. A settings tab opens. Paste your Google Cloud Vision API key (steps are on that page) and click Save.
+5. Open depop.com and scroll.
 
-## What it does on Depop
+To update later: unzip the new version over the old folder, then click the reload arrow on the Stop-ship card in `chrome://extensions`.
 
-As listings scroll into view, each one gets a badge on its photo:
+## What it does
 
-- **Red, "Likely dropshipped"**, **amber, "Maybe dropshipped"** or **green, "Looks secondhand"**.
-- Click a badge to see why, plus one-click reverse image searches (Google Lens, Yandex, Bing) and AliExpress and Temu searches to find the same item cheaper.
+Each Depop listing photo is searched with Google Cloud Vision web detection. A listing is flagged **only** when a supplier **product page** (AliExpress, Temu, Alibaba, 1688, DHgate, SHEIN, Wish, Amazon, Banggood, Made-in-China, CJdropshipping) contains a full, exact copy of the same photo.
 
-The badge is worked out automatically from these signs:
+- Red **"Dropshipped · AliExpress"**: click it to see the exact supplier listing(s), with the Depop photo and the supplier photo side by side. Click a row to open that listing.
+- Green **"No supplier match"**: no supplier page with that exact photo was found.
 
-- Supplier-style photo: clean white or flat studio background (`background.js` samples the photo's edges).
-- Odd prices like $24.30 that come from a markup formula.
-- Listed as brand new.
-- Made-up all-caps factory brand names (e.g. "SDNGED").
-- Store-style wording: long delivery windows, "processing time", "multiple colours available", mentions of AliExpress, Temu or SHEIN.
+The toolbar popup does the same check for the main photo on any product page.
 
-It does **not** automatically reverse image search every listing: there's no free service for that. The reverse image search is the one-click links in the panel. The badge is an estimate, not proof.
+## Cost
 
-## Other shopping sites
-
-Click the toolbar icon on any product page. The popup reads the product and calls `api.js`. While `API_BASE` in `api.js` is empty, that popup shows **sample data**. It becomes real once the backend URL is set there and added to `host_permissions` in `manifest.json`.
+Google Cloud Vision gives 1,000 checks a month free, then charges $3.50 per 1,000. Each listing is checked once and remembered. A daily limit (default 200) in settings stops scrolling from running up a bill.
