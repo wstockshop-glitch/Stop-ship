@@ -12,8 +12,10 @@ No account, key or payment needed.
 ## What it does
 
 - Every Depop listing gets a small **"Find source"** badge.
-- Listings with strong warning signs get an amber **"Warning signs · find source"** badge. The signs it looks for: a supplier-style white studio photo, a markup-formula price like $24.30, "brand new", a made-up factory brand like "SDNGED", and store wording like "ships in 7–15 days".
-- Click any badge to open free exact-photo searches (Google Lens, Yandex, Bing). If the same photo shows up on AliExpress, Temu, SHEIN or Amazon, the item is dropshipped, and that result is the exact listing.
+- Listings with strong warning signs get an amber **"Warning signs · find source"** badge. The signs it looks for: the same photo used on other Depop listings (it remembers photos you've scrolled past, in your browser only), a supplier-style white studio photo, a markup-formula price like $24.30, "brand new", a made-up factory brand like "SDNGED", and store wording like "ships in 7–15 days".
+- **One click on any badge opens Google Lens** for that exact photo. If the same photo shows up on AliExpress, Temu, SHEIN or Amazon, the item is dropshipped, and that result is the exact listing.
+- The small **i** next to a badge shows why it was flagged, plus Yandex and Bing searches (Yandex is often best for AliExpress).
+- When you open a single listing, the same badge sits in the bottom-right corner.
 - The toolbar button does the same photo search for the product on any shopping site.
 
 ## Limits of the free version

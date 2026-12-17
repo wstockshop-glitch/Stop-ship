@@ -39,17 +39,53 @@ function pump() {
   }
 }
 
+// Tiles on this page, so an earlier tile can be updated when a later one
+// turns out to share its photo.
+const liveTiles = [];
+
 async function check(link) {
   const img = link.querySelector("img");
   const badge = makeBadge(link);
   try {
     const [page, photo] = await Promise.all([readProductPage(link.href), readPhoto(img)]);
     const tile = { price: parsePrice(link.textContent), brand: link.querySelector("p")?.textContent.trim() || "" };
-    const result = score({ tile, page, photo });
-    showResult(badge, result, { img, link, page });
+    const reused = photo && photo.hash ? await recordPhoto(photo.hash, link.pathname) : 0;
+    const t = { tile, page, photo, reused, badge, img, path: link.pathname };
+    liveTiles.push(t);
+    render(t);
+    // Tell earlier tiles on this page that share the photo.
+    if (reused) for (const other of liveTiles) {
+      if (other !== t && other.photo?.hash && hashDistance(other.photo.hash, photo.hash) <= 5) {
+        other.reused = Math.max(other.reused, 1);
+        render(other);
+      }
+    }
   } catch (err) {
     badge.remove();
   }
+}
+
+function render(t) {
+  showResult(t.badge, score(t), t.img.currentSrc || t.img.src);
+}
+
+// Remembers photo fingerprints from listings you've scrolled past (kept in
+// this browser only). Returns how many other listings used the same photo.
+let bookLoad = null;
+async function recordPhoto(hash, path) {
+  bookLoad = bookLoad || chrome.storage.local.get({ photos: {} }).then((r) => r.photos);
+  const photoBook = await bookLoad;
+  let others = 0;
+  for (const [h, paths] of Object.entries(photoBook)) {
+    if (hashDistance(h, hash) <= 5) others += paths.filter((p) => p !== path).length;
+  }
+  const list = photoBook[hash] || (photoBook[hash] = []);
+  if (!list.includes(path)) list.push(path);
+  if (list.length > 20) list.shift();
+  const keys = Object.keys(photoBook);
+  if (keys.length > 5000) keys.slice(0, 1000).forEach((k) => delete photoBook[k]);
+  chrome.storage.local.set({ photos: photoBook });
+  return others;
 }
 
 // ---------- signals ----------
@@ -81,6 +117,7 @@ async function readProductPage(url) {
       brandNew: /brand[\s_]?new|NewCondition/i.test(String(product?.itemCondition || product?.offers?.itemCondition || "")) || /(^|\n )Brand new( \n|$)/.test(text),
       shipsSlow: /ships? in (\d+)\s*(?:-|to)\s*(\d+)\s*days/i.test(text),
       imageCount: images.length,
+      priceText: String([].concat(product?.offers || [])[0]?.price || ""),
     };
   } catch (e) {
     return null;
@@ -125,10 +162,14 @@ function looksLikeFactoryBrand(text) {
 }
 const COMMON_CAPS = new Set(["BRAND", "SIZE", "SMALL", "LARGE", "MEDIUM", "WOMEN", "WOMENS", "MENS", "PANTS", "JEANS", "SHIRT", "DRESS", "SKIRT", "JACKET", "HOODIE", "VINTAGE", "COLOR", "COLOUR", "BLACK", "WHITE", "GREEN", "BROWN", "PRICE", "TAGS", "FIRM", "BUNDLE", "SHIPPING", "LEVIS", "NIKE", "ADIDAS", "SUPREME", "STUSSY", "CARHARTT", "DICKIES", "UNIQLO", "GUESS", "COACH", "CHANEL", "PRADA", "GUCCI", "DIESEL", "BALENCIAGA", "CELINE", "FENDI", "LOEWE", "BURBERRY", "VERSACE", "JORDAN", "PATAGONIA", "CHAMPION", "REEBOK", "FILA", "VANS", "CONVERSE", "SKIMS", "HOLLISTER", "TARGET", "ZARA"]);
 
-function score({ tile, page, photo }) {
+function score({ tile, page, photo, reused }) {
   let points = 0;
   const reasons = [];
   const add = (n, why) => { points += n; reasons.push(why); };
+
+  if (reused) add(45, reused === 1
+    ? "The same photo is used on another Depop listing (sellers who take their own photos don't share them)"
+    : "The same photo is used on " + reused + " other Depop listings (sellers who take their own photos don't share them)");
 
   if (photo) {
     if (photo.whiteBorder > 0.75) add(35, "Photo has a clean white studio background, like a supplier's stock photo");
@@ -163,23 +204,44 @@ function score({ tile, page, photo }) {
 function makeBadge(link) {
   const host = link.querySelector("img").parentElement;
   if (getComputedStyle(host).position === "static") host.style.position = "relative";
+  const wrap = document.createElement("span");
+  wrap.className = "sship-wrap";
   const badge = document.createElement("button");
   badge.type = "button";
   badge.className = "sship-badge sship-loading";
   badge.textContent = "Checking…";
   badge.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); });
-  host.append(badge);
+  wrap.append(badge);
+  host.append(wrap);
   return badge;
 }
 
-function showResult(badge, result, { img, link, page }) {
+function lensUrl(imageUrl) {
+  return "https://lens.google.com/uploadbyurl?url=" + encodeURIComponent(imageUrl);
+}
+
+function showResult(badge, result, imageUrl) {
   badge.className = "sship-badge" + (result.verdict === "likely" ? " sship-possible" : "");
   badge.textContent = LABELS[result.verdict];
-  badge.title = result.reasons.join("\n");
+  badge.title = "Open Google Lens to find the exact listing with this photo";
   badge.onclick = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    openPanel(badge, result, img.currentSrc || img.src);
+    window.open(lensUrl(imageUrl), "_blank", "noopener");
+  };
+  let info = badge.nextElementSibling;
+  if (!info || !info.classList.contains("sship-info")) {
+    info = document.createElement("button");
+    info.type = "button";
+    info.className = "sship-info";
+    info.textContent = "i";
+    badge.after(info);
+  }
+  info.title = result.verdict === "likely" ? "Why this was flagged" : "More ways to find the source";
+  info.onclick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openPanel(info, result, imageUrl);
   };
 }
 
@@ -187,7 +249,7 @@ function openPanel(badge, result, imageUrl) {
   document.querySelector(".sship-panel")?.remove();
   const u = encodeURIComponent(imageUrl);
   const links = [
-    ["Google Lens: exact matches", "https://lens.google.com/uploadbyurl?url=" + u],
+    ["Google Lens: exact matches", lensUrl(imageUrl)],
     ["Yandex: often finds AliExpress copies", "https://yandex.com/images/search?rpt=imageview&url=" + u],
     ["Bing visual search", "https://www.bing.com/images/search?view=detailv2&iss=sbi&q=imgurl:" + u],
   ];
@@ -217,5 +279,47 @@ function openPanel(badge, result, imageUrl) {
 
 document.addEventListener("click", () => document.querySelector(".sship-panel")?.remove());
 
+// ---------- single listing page ----------
+// When you open a listing, a pill in the corner gives the same check and
+// one-click search for that listing's main photo.
+
+let pillFor = null;
+async function productPill() {
+  if (!location.pathname.startsWith("/products/") || pillFor === location.pathname) return;
+  pillFor = location.pathname;
+  document.querySelector(".sship-pill")?.remove();
+  const imageUrl = await mainPhoto();
+  if (!imageUrl || pillFor !== location.pathname) return;
+
+  const wrap = document.createElement("span");
+  wrap.className = "sship-wrap sship-pill";
+  const badge = document.createElement("button");
+  badge.type = "button";
+  badge.className = "sship-badge sship-loading";
+  badge.textContent = "Checking…";
+  wrap.append(badge);
+  document.body.append(wrap);
+
+  const [page, photo] = await Promise.all([readProductPage(location.href), readPhoto({ currentSrc: imageUrl })]);
+  const priceText = document.querySelector('meta[property="product:price:amount"]')?.content || page?.priceText || "";
+  const tile = { price: priceText ? parseFloat(priceText) : null };
+  const reused = photo && photo.hash ? await recordPhoto(photo.hash, location.pathname) : 0;
+  if (pillFor !== location.pathname) return;
+  showResult(badge, score({ tile, page, photo, reused }), imageUrl);
+}
+
+// The main listing photo: Open Graph image, else the biggest image on the page.
+async function mainPhoto() {
+  for (let i = 0; i < 20; i++) {
+    const og = document.querySelector('meta[property="og:image"]')?.content;
+    if (og) return og;
+    const big = [...document.querySelectorAll("main img")].filter((im) => im.naturalWidth >= 300).sort((a, b) => b.naturalWidth - a.naturalWidth)[0];
+    if (big) return big.currentSrc || big.src;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return null;
+}
+
 findTiles();
-new MutationObserver(findTiles).observe(document.body, { childList: true, subtree: true });
+productPill();
+new MutationObserver(() => { findTiles(); productPill(); }).observe(document.body, { childList: true, subtree: true });

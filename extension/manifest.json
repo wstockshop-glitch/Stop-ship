@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Stop-ship: dropship detector",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Free: spots warning signs on Depop listings and finds where a product photo came from, on any shopping site.",
   "action": {
     "default_popup": "popup.html",
@@ -12,7 +12,8 @@
   },
   "permissions": [
     "activeTab",
-    "scripting"
+    "scripting",
+    "storage"
   ],
   "background": {
     "service_worker": "background.js"

@@ -1,4 +1,7 @@
-.sship-badge { position: absolute; left: 6px; bottom: 6px; z-index: 5; padding: 3px 9px; border: 0; border-radius: 999px;
+.sship-wrap { position: absolute; left: 6px; bottom: 6px; z-index: 5; display: flex; gap: 4px; align-items: center; }
+.sship-pill { position: fixed; left: auto; right: 20px; bottom: 20px; z-index: 2147483646; transform: scale(1.25); transform-origin: bottom right; }
+.sship-info { width: 20px; height: 20px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font: italic 700 12px/20px Georgia, serif; cursor: pointer; padding: 0; }
+.sship-badge { padding: 3px 9px; border: 0; border-radius: 999px;
   font: 600 11px/1.4 system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.55); cursor: pointer; }
 .sship-likely { background: #c62828; }
 .sship-possible { background: #b26a00; }
