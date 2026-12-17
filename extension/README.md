@@ -1,24 +1,21 @@
-# Stop-ship Chrome extension
+# Stop-ship Chrome extension (free version)
+
+No account, key or payment needed.
 
 ## Install
 
 1. Download `stop-ship-extension.zip`, right-click it and choose **Extract All**. You get a `stop-ship-extension` folder.
 2. In Chrome, go to `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and pick the `stop-ship-extension` folder.
-4. A settings tab opens. Paste your Google Cloud Vision API key (steps are on that page) and click Save.
-5. Open depop.com and scroll.
-
-To update later: unzip the new version over the old folder, then click the reload arrow on the Stop-ship card in `chrome://extensions`.
+4. Open depop.com and scroll.
 
 ## What it does
 
-Each Depop listing photo is searched with Google Cloud Vision web detection. A listing is flagged **only** when a supplier **product page** (AliExpress, Temu, Alibaba, 1688, DHgate, SHEIN, Wish, Amazon, Banggood, Made-in-China, CJdropshipping) contains a full, exact copy of the same photo.
+- Every Depop listing gets a small **"Find source"** badge.
+- Listings with strong warning signs get an amber **"Warning signs · find source"** badge. The signs it looks for: a supplier-style white studio photo, a markup-formula price like $24.30, "brand new", a made-up factory brand like "SDNGED", and store wording like "ships in 7–15 days".
+- Click any badge to open free exact-photo searches (Google Lens, Yandex, Bing). If the same photo shows up on AliExpress, Temu, SHEIN or Amazon, the item is dropshipped, and that result is the exact listing.
+- The toolbar button does the same photo search for the product on any shopping site.
 
-- Red **"Dropshipped · AliExpress"**: click it to see the exact supplier listing(s), with the Depop photo and the supplier photo side by side. Click a row to open that listing.
-- Green **"No supplier match"**: no supplier page with that exact photo was found.
+## Limits of the free version
 
-The toolbar popup does the same check for the main photo on any product page.
-
-## Cost
-
-Google Cloud Vision gives 1,000 checks a month free, then charges $3.50 per 1,000. Each listing is checked once and remembered. A daily limit (default 200) in settings stops scrolling from running up a bill.
+It never says "dropshipped" by itself. Proving that needs the exact supplier listing, and no free service finds those automatically, so that step is one click.

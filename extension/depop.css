@@ -1,10 +1,16 @@
 .sship-badge { position: absolute; left: 6px; bottom: 6px; z-index: 5; padding: 3px 9px; border: 0; border-radius: 999px;
   font: 600 11px/1.4 system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.55); cursor: pointer; }
 .sship-likely { background: #c62828; }
-.sship-unlikely { background: #2e7d32; }
+.sship-possible { background: #b26a00; }
 .sship-loading { cursor: default; }
 .sship-panel { position: absolute; z-index: 2147483647; width: 320px; padding: 12px 14px; background: #fff; color: #1a1a1a;
   border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.22); font: 13px/1.4 system-ui, sans-serif; display: grid; gap: 8px; }
+.sship-panel ul { margin: 0; padding-left: 18px; }
+.sship-panel p { margin: 0; font-weight: 600; }
+.sship-links { display: grid; gap: 4px; }
+.sship-links a { color: #2a6df4; text-decoration: none; }
+.sship-links a:hover { text-decoration: underline; }
+.sship-note { color: #666; }
 .sship-match { display: flex; gap: 10px; align-items: center; padding: 6px; border: 1px solid #e2e2e2; border-radius: 8px; color: inherit; text-decoration: none; }
 .sship-match:hover { border-color: #2a6df4; }
 .sship-pics { display: flex; gap: 3px; flex: none; }

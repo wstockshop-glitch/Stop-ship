@@ -40,52 +40,26 @@ async function run() {
     $("title").textContent = listing.title;
     $("price").textContent = listing.price != null ? "$" + listing.price.toFixed(2) : "";
     $("item").hidden = false;
-    $("status").textContent = "Searching suppliers for this exact photo…";
+    $("status").hidden = true;
 
-    const res = await chrome.runtime.sendMessage({ type: "match", imageUrl: listing.imageUrl });
-    render(res, listing.imageUrl);
+    const u = encodeURIComponent(listing.imageUrl);
+    const links = [
+      ["Google Lens: exact matches", "https://lens.google.com/uploadbyurl?url=" + u],
+      ["Yandex: often finds AliExpress copies", "https://yandex.com/images/search?rpt=imageview&url=" + u],
+      ["Bing visual search", "https://www.bing.com/images/search?view=detailv2&iss=sbi&q=imgurl:" + u],
+    ];
+    $("matches").replaceChildren(...links.map(([label, href]) => {
+      const li = document.createElement("li");
+      li.append(Object.assign(document.createElement("a"), { href, target: "_blank", rel: "noopener", textContent: label }));
+      return li;
+    }));
+    $("result").hidden = false;
   } catch (err) {
     $("status").textContent = /Cannot access|chrome:\/\//.test(err.message)
       ? "This page can't be checked. Open a product page and try again."
       : err.message;
     $("status").classList.add("error");
   }
-}
-
-function render(res, imageUrl) {
-  const status = $("status");
-  if (res.status === "nokey" || res.status === "limit") {
-    status.textContent = res.status === "nokey" ? "Add your image search key to start checking. " : "Today's check limit is reached. ";
-    const a = Object.assign(document.createElement("a"), { href: "#", textContent: "Open settings" });
-    a.onclick = (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); };
-    status.append(a);
-    return;
-  }
-  if (res.status === "error") { status.textContent = res.message || "Couldn't check."; status.classList.add("error"); return; }
-  status.hidden = true;
-  const v = $("verdict");
-  if (res.status === "none") {
-    v.className = "verdict unlikely";
-    v.textContent = "No supplier listing uses this exact photo";
-    $("matches").replaceChildren();
-    $("matchesHead").hidden = true;
-  } else {
-    v.className = "verdict likely";
-    v.textContent = "Dropshipped · same photo on " + res.matches[0].marketplace;
-    $("matchesHead").hidden = false;
-    $("matches").replaceChildren(...res.matches.map((m) => {
-      const li = document.createElement("li");
-      const a = Object.assign(document.createElement("a"), { href: m.url, target: "_blank", rel: "noopener" });
-      const pics = Object.assign(document.createElement("span"), { className: "pics" });
-      pics.append(Object.assign(document.createElement("img"), { src: imageUrl }), Object.assign(document.createElement("img"), { src: m.image }));
-      const text = Object.assign(document.createElement("span"), { className: "text" });
-      text.append(Object.assign(document.createElement("b"), { textContent: m.marketplace }), Object.assign(document.createElement("small"), { textContent: m.title || m.url }));
-      a.append(pics, text);
-      li.append(a);
-      return li;
-    }));
-  }
-  $("result").hidden = false;
 }
 
 run();
