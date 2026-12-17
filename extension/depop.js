@@ -90,7 +90,16 @@ function readPhoto(img) {
   const url = img.currentSrc || img.src;
   if (!url || url.startsWith("data:")) return Promise.resolve(null);
   return new Promise((resolve) => {
-    chrome.runtime.sendMessage({ type: "photo", url }, (res) => resolve(res && res.data ? res.data : null));
+    chrome.runtime.sendMessage({ type: "photo", url }, (res) => {
+      if (res && res.data) return resolve(res.data);
+      // Fallback if the image server isn't one the extension may read:
+      // load the image with CORS and measure it here.
+      const copy = new Image();
+      copy.crossOrigin = "anonymous";
+      copy.onload = () => { try { resolve(frameStats(copy)); } catch (e) { resolve(null); } };
+      copy.onerror = () => resolve(null);
+      copy.src = url;
+    });
   });
 }
 

@@ -23,6 +23,7 @@
         "https://*.depop.com/*"
       ],
       "js": [
+        "photo.js",
         "depop.js"
       ],
       "css": [
